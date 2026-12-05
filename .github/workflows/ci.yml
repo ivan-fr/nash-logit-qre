@@ -1,0 +1,79 @@
+name: CI — Pure-Kernel Lean 4, 250-Digit Verifier & Paper Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lean-verify:
+    name: Lean 4.36.0 Build, Hygiene & Strict Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache & build LogitQRE
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build
+      - name: Hygiene check (zero sorry, admit, native_decide, axiom, unsafe, partial)
+        working-directory: lean
+        run: |
+          if grep -rnE '\b(sorry|admit|native_decide|unsafe|partial)\b|^[[:space:]]*axiom\b' LogitQRE.lean LogitQRE/; then
+            echo "ERROR: forbidden Lean construct found!"
+            exit 1
+          fi
+          echo "Hygiene check passed (0 forbidden constructs)."
+      - name: Strict axiom audit (25 master theorems)
+        working-directory: lean
+        run: |
+          OUT=$(lake env lean CheckAxioms.lean 2>&1)
+          echo "$OUT"
+          COUNT=$(echo "$OUT" | grep -c "depends on axioms:")
+          echo "Audited theorems: $COUNT"
+          if [ "$COUNT" -lt 25 ]; then
+            echo "ERROR: expected at least 25 audited theorems, got $COUNT"
+            exit 1
+          fi
+          if echo "$OUT" | grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler"; then
+            echo "ERROR: non-standard axiom detected!"
+            exit 1
+          fi
+          echo "All $COUNT theorems depend strictly on standard axioms."
+
+  python-250dps:
+    name: Independent 250-Digit mpmath.iv Verifier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install mpmath
+        run: pip install mpmath
+      - name: Run 250-digit outward-rounded Krawczyk verifier
+        run: python3 verifier/verify_qre_250dps.py
+
+  paper-build:
+    name: Pure 7-bit ASCII Check & Tectonic PDF Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check pure 7-bit ASCII on LaTeX source
+        run: |
+          python3 -c '
+          data = open("paper/nash_logit_qre.tex", "rb").read()
+          bad = [i for i, b in enumerate(data) if b >= 128]
+          assert not bad, f"Non-ASCII bytes found at offsets {bad[:10]}"
+          print(f"Pure 7-bit ASCII verified ({len(data)} bytes).")
+          '
+      - name: Install Tectonic and compile PDF
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          ./tectonic -X compile paper/nash_logit_qre.tex
+          test -s paper/nash_logit_qre.pdf
