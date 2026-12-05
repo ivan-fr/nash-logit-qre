@@ -1,6 +1,7 @@
 # Exceeding Universal Nash Equilibrium Bounds with Logit Quantal Response Equilibria
 
 [![CI](https://github.com/ivan-fr/nash-logit-qre/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/nash-logit-qre/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24872320.svg)](https://doi.org/10.5281/zenodo.24872320)
 
 **Author:** Ivan Besevic (ESIEE-IT, Pontoise, France — ORCID `0009-0004-4124-1465`)
 
