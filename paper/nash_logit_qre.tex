@@ -54,9 +54,9 @@
 \keywords{Logit quantal response equilibrium, Nash equilibrium multiplicity, McMullen upper bound, anti-identity potential game, bifurcation isola, Krawczyk certification, Lean 4}
 
 \begin{abstract}
-Logit Quantal Response Equilibrium (QRE) smooths best-response correspondences via a logit precision parameter $\lambda \ge 0$ and is widely viewed as a regularizing deformation connecting the uniform centroid at $\lambda = 0$ to Nash equilibria as $\lambda \to \infty$. While prior work established that a specific $2 \times 2$ game with a unique Nash equilibrium can admit three Logit QREs, it remained open whether Logit QREs can exceed the \emph{universal} Nash equilibrium ceiling $\muNash$ of a given game dimension, and how the maximum number $\muQRE$ of Logit QREs behaves asymptotically.
+Logit Quantal Response Equilibrium (QRE) smooths best-response correspondences via a logit precision parameter $\lambda \ge 0$ and is widely viewed as a regularizing deformation connecting the uniform centroid at $\lambda = 0$ to Nash equilibria as $\lambda \to \infty$. While prior work established that a specific $2 \times 2$ game with a unique Nash equilibrium can admit three Logit QREs, whether Logit QREs can exceed the \emph{universal} Nash equilibrium ceiling $\muNash$ of a given game dimension---and how the maximum number $\muQRE$ of Logit QREs behaves asymptotically---has not previously been addressed.
 
-We resolve this problem across all finite normal-form dimensions. First, at $2 \times 2$, we prove via a short log-concavity argument (valid even for heterogeneous parameters $\lambda_1, \lambda_2 \ge 0$) that $\muQRE(2, 2) = 3 = \muNash(2, 2)$, establishing an exact sharp threshold. Second, immediately beyond $2 \times 2$, Logit QREs universally exceed the Nash ceiling: for every $m \ge 3$, an explicit $O(m^6)$-integer strictly dominance-solvable $2 \times m$ staircase has a unique Nash equilibrium yet at least $2m - 1 > 2\lfloor m/2 \rfloor + 1 = \muNash(2, m)$ Logit QREs. Third, for square $n \times n$ bimatrix games, the anti-identity potential game $A = B = -M I_n$ and its generic strictly non-degenerate perturbations admit at least $3^n - 2^{n+1} + 2 = \Theta(3^n)$ regular Logit QREs for every $n \ge 2$ and all sufficiently large $M$. Because $3 > 3\sqrt{3}/2 \approx 2.5981$, Logit QRE multiplicity exponentially surpasses McMullen's universal Nash upper bound $\muNash(n, n) = O((3\sqrt{3}/2)^n / \sqrt{n})$ for every $n \ge 3$ (and exceeds even the raw asymptotic base $(3\sqrt{3}/2)^n$ for every $n \ge 4$). Fourth, we prove unconditional block-product and doubling theorems for regular Logit QREs, instantiated concretely by a $6 \times 6$ game with $189 > 111 \ge \muNash(6, 6)$ equilibria. Finally, we exhibit strictly non-degenerate small-integer witnesses across $2 \times 2$, $2 \times 3$, $3 \times 3$ (13 QREs even with a unique Nash equilibrium), $2 \times 2 \times 2$ (13 QREs vs.\ $\muNash(2, 2, 2) = 9$), $4 \times 4$ (51 QREs with 3 Nash equilibria vs.\ $\muNash(4, 4) = 15$), and $5 \times 5$ (181 QREs vs.\ $\muNash(5, 5) = 31$), map global $\lambda$-bifurcation topologies with 35 certified Moore--Spence folds including two disconnected isolas invisible to principal-branch continuation, and certify our main theorems and witnesses via an independent 250-digit interval Krawczyk verifier and a pure-kernel Lean~4 formalization.
+We establish an exact sharp threshold at $2 \times 2$ and universal lower bounds strictly exceeding $\muNash$ immediately beyond $2 \times 2$ across larger finite normal-form dimensions. First, at $2 \times 2$, we prove via a short log-concavity argument (valid even for heterogeneous parameters $\lambda_1, \lambda_2 \ge 0$) that $\muQRE(2, 2) = 3 = \muNash(2, 2)$, establishing an exact sharp threshold. Second, immediately beyond $2 \times 2$, Logit QREs universally exceed the Nash ceiling: for every $m \ge 3$, an explicit polynomial-size strictly dominance-solvable $2 \times m$ staircase has a unique Nash equilibrium yet at least $2m - 1 > 2\lfloor m/2 \rfloor + 1 = \muNash(2, m)$ Logit QREs. Third, for square $n \times n$ bimatrix games, the anti-identity potential game $A = B = -M I_n$ and its generic strictly non-degenerate perturbations admit at least $3^n - 2^{n+1} + 2 = \Theta(3^n)$ regular Logit QREs for every $n \ge 2$ and all sufficiently large $M$. Because $3 > 3\sqrt{3}/2 \approx 2.5981$, Logit QRE multiplicity exponentially surpasses McMullen's universal Nash upper bound $\muNash(n, n) = O((3\sqrt{3}/2)^n / \sqrt{n})$ for every $n \ge 3$ (and exceeds even the raw asymptotic base $(3\sqrt{3}/2)^n$ for every $n \ge 4$). Fourth, we prove unconditional block-product and doubling theorems for regular Logit QREs, lifting lower bounds across general rectangular and higher-dimensional games and instantiated concretely by a $6 \times 6$ game with $189 > 111 \ge \muNash(6, 6)$ equilibria. Finally, we exhibit strictly non-degenerate small-integer witnesses across $2 \times 2$, $2 \times 3$, $3 \times 3$ (13 QREs even with a unique Nash equilibrium), $2 \times 2 \times 2$ (13 QREs vs.\ $\muNash(2, 2, 2) = 9$), $4 \times 4$ (51 QREs with 3 Nash equilibria vs.\ $\muNash(4, 4) = 15$), and $5 \times 5$ (181 QREs vs.\ $\muNash(5, 5) = 31$), map global $\lambda$-bifurcation topologies with all 35 Moore--Spence folds certified including two disconnected isolas invisible to principal-branch continuation, and certify all 532 equilibria and all 35 folds via an independent 250-digit interval Krawczyk verifier alongside a pure-kernel Lean~4 formalization. Exact values of $\muQRE$ beyond $2 \times 2$ (including the conjecture $\muQRE(2, 3) = 5$) and even whether $\muQRE(m, n)$ is finite for $(m, n) \ne (2, 2)$ remain open.
 \end{abstract}
 
 \maketitle
@@ -77,7 +77,7 @@ A natural structural question is how many Logit QREs a game of fixed action dime
   \item Harris, McCallum, and Harr\'e~\cite{HarrisMcCallumHarre2026} carried out a singularity-theoretic analysis of asymmetric $2 \times 2$ Logit QREs, proving that all singularities have codimension at most $3$ (folds and cusps) and discovering a ``pleated loop'' in Prisoner's Dilemma-type games that yields $3$ Logit QREs despite a unique Nash equilibrium ($\#\mathrm{Nash} = 1$).
 \end{itemize}
 
-However, in $2 \times 2$ games one still has $3 \le \muNash(2, 2) = 3$. To the best of our knowledge, no prior work resolved whether Logit QREs can surpass the \emph{universal} Nash equilibrium ceiling $\muNash$ of a given dimension, nor determined the sharp threshold dimension or the asymptotic growth rate of the universal Logit QRE maximum
+However, in $2 \times 2$ games one still has $3 \le \muNash(2, 2) = 3$. To the best of our knowledge, whether Logit QREs can surpass the \emph{universal} Nash equilibrium ceiling $\muNash$ of a given dimension---and where the threshold dimension or asymptotic growth behavior lies---has not previously been addressed for the universal Logit QRE maximum
 \[
   \muQRE(d_1, \dots, d_N) := \sup \{ \#\mathrm{QRE}(G, \lambda) < \infty : G \text{ is a } d_1 \times \dots \times d_N \text{ game},\ \lambda \ge 0 \},
 \]
@@ -98,15 +98,17 @@ Table~\ref{tab:summary} summarizes our main results, which reveal a sharp phase 
     \muQREreg(n_1 + m_1, n_2 + m_2) \ge \bigl(\muQREreg(n_1, n_2) + 1\bigr)\,\muQREreg(m_1, m_2) + 1,
   \]
   yielding explicit doubling $\muQREreg(n + 1, n + 1) \ge 2\muQREreg(n, n) + 1$ and an explicit $6 \times 6$ block-product instantiation with $189$ certified Logit QREs ($169 + 13 + 7 > 111 \ge \muNash(6, 6)$).
-  \item \textbf{Small-integer witnesses, global $\lambda$-bifurcation isolas, and formal verification (Sections~\ref{sec:witnesses}--\ref{sec:formal}):} We provide nine exact small-integer witnesses (343 equilibria total) plus the $6 \times 6$ $189$-QRE block-product witness, map 35 certified Moore--Spence folds across five representative games including two disconnected isolas (in $2 \times 2$ dominance-solvable and $3 \times 3$ unique-Nash games), certify all 532 equilibria and 8 representative folds at 250 decimal digits via outward-rounded interval Krawczyk arithmetic, and formalize the general theorems and flagship witnesses in Lean~4.
+  \item \textbf{Small-integer witnesses, global $\lambda$-bifurcation isolas, and formal verification (Sections~\ref{sec:witnesses}--\ref{sec:formal}):} We provide nine exact small-integer witnesses (343 equilibria total) plus the $6 \times 6$ $189$-QRE block-product witness, map all 35 certified Moore--Spence folds across five representative games including two disconnected isolas (in $2 \times 2$ dominance-solvable and $3 \times 3$ unique-Nash games), certify all 532 equilibria and all 35/35 Moore--Spence folds at 250 decimal digits via outward-rounded interval Krawczyk arithmetic, and formalize the main theorems and flagship witnesses in Lean~4.
 \end{enumerate}
+
+We emphasize the exact scope of these results: we establish the exact sharp value $\muQRE(2, 2) = 3$ and universal lower bounds strictly exceeding $\muNash$ immediately beyond $2 \times 2$ (across all $2 \times m$ with $m \ge 3$, all square $n \times n$ with $n \ge 3$, explicit $2 \times 2 \times 2$, and general larger rectangular dimensions via block-product composition). By contrast, determining exact values of $\muQRE$ beyond $2 \times 2$ (including Conjecture~\ref{conj:2xm}, $\muQRE(2, 3) = 5$) and even deciding whether $\muQRE(m, n)$ is finite for $(m, n) \ne (2, 2)$ remain open problems (Section~\ref{sec:conclusion}).
 
 \begin{table}[t]
 \centering
 \caption{Universal Nash equilibrium bounds $\muNash$ versus our Logit QRE bounds $\muQRE$ across finite normal-form dimensions. All generic non-degenerate witnesses are verified globally non-degenerate in von Stengel's sense.}
 \label{tab:summary}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Dimensions & Classical $\muNash$ & Logit QRE $\muQRE$ & Structural witness / theorem \\
@@ -114,12 +116,12 @@ Dimensions & Classical $\muNash$ & Logit QRE $\muQRE$ & Structural witness / the
 $2 \times 2$ & $= 3$ & $= 3$ (exact) & Thm.~\ref{thm:2x2}; attained with $\#\mathrm{Nash} = 1$ \\
 $2 \times 3$ & $= 3$ & $\ge 5$ & Thm.~\ref{thm:staircase}; small-int $\#\mathrm{Nash} = 1$ \\
 $2 \times m$ ($m \ge 3$) & $= 2\lfloor m/2 \rfloor + 1$ & $\ge 2m - 1$ & Thm.~\ref{thm:staircase}; $O(m^6)$ dom.\ solvable ($\#\mathrm{Nash} = 1$) \\
-$3 \times 3$ & $= 7$~\cite{Keiding1997} & $\ge 13$ & Thm.~\ref{thm:anti-id}; non-deg.\ $\#\mathrm{Nash} = 1$ and $\#\mathrm{Nash} = 3$ \\
+$3 \times 3$ & $= 7$~\cite{QuintShubik1997,Keiding1997} & $\ge 13$ & Thm.~\ref{thm:anti-id}; non-deg.\ $\#\mathrm{Nash} = 1$ and $\#\mathrm{Nash} = 3$ \\
 $2 \times 2 \times 2$ & $= 9$~\cite{McKelveyMcLennan1997,Vidunas2017,HertlingVujic2026} & $\ge 13$ & Symmetric int.\ witness ($\#\mathrm{Nash} = 7$) \\
 $4 \times 4$ & $= 15$~\cite{Keiding1997,McLennanPark1999} & $\ge 51$ & Thm.~\ref{thm:anti-id}; non-deg.\ $\#\mathrm{Nash} = 3$ ($> 45.56$) \\
 $5 \times 5$ & $= 31$~\cite{IckstadtTheobaldVonStengel2025} & $\ge 181$ & Thm.~\ref{thm:anti-id}; $-20 I_5$ + generic perturbation \\
 $6 \times 6$ & $\le 111$~\cite{McMullen1970,Keiding1997} & $\ge 189$ (BP), $\ge 603$ & Thm.~\ref{thm:block-gen} ($169+13+7$) and Thm.~\ref{thm:anti-id} \\
-$n \times n$ & $O((3\sqrt{3}/2)^n / \sqrt{n})$ & $\ge 3^n - 2^{n+1} + 2$ & Thm.~\ref{thm:anti-id} ($\Theta(3^n)$, generic non-deg.) \\
+$n \times n$ & $O((3\sqrt{3}/2)^n / \sqrt{n})$~\cite{McMullen1970,Keiding1997} & $\ge 3^n - 2^{n+1} + 2$ & Thm.~\ref{thm:anti-id} ($\Theta(3^n)$, generic non-deg.) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -193,9 +195,9 @@ For every integer $m \ge 2$, define the rational $2 \times m$ bimatrix game $(A_
 Then:
 \begin{enumerate}
   \item $(A_m, B_m)$ is strictly dominance-solvable in two rounds, with unique strict Nash equilibrium $(e_0, e_{m-1})$.
-  \item At $\lambda = 1$, $(A_m, B_m)$ admits at least $2m - 1$ distinct Logit QREs. Consequently, for every $m \ge 3$,
+  \item At $\lambda = 1$, $(A_m, B_m)$ admits at least $2m - 1$ pairwise distinct, strictly regular Logit QREs ($\det J \ne 0$). Consequently, for every $m \ge 3$,
   \[
-    \muQRE(2, m) \ge 2m - 1 > 2\lfloor m/2 \rfloor + 1 = \muNash(2, m).
+    \muQREgen(2, m) \ge \muQREreg(2, m) \ge 2m - 1 > 2\lfloor m/2 \rfloor + 1 = \muNash(2, m).
   \]
 \end{enumerate}
 \end{theorem}
@@ -248,6 +250,8 @@ Summing over the $m - 1$ indices $k \ne j$ gives
   |u(x) - a_j| = \left|\sum_{k \ne j} (a_k - a_j) y_k(x)\right| \le \frac{1}{4m}(1 - y_j(x)) < \frac{1}{4m} \cdot \frac{1}{8m} = \frac{1}{32 m^2}.
 \]
 Combining with Step~2 yields $g(p_j) = u(p_j) - \ell(p_j) > 0$ and $g(q_j) = u(q_j) - \ell(q_j) < 0$ for every $j = 0, \dots, m - 1$. By the Intermediate Value Theorem, $g$ vanishes in each of the $2m - 1$ disjoint open intervals $(p_0, q_0), (q_0, p_1), \dots, (p_{m-1}, q_{m-1})$, giving at least $2m - 1$ distinct Logit QREs.
+
+\emph{Step 5 (Strict regularity).} By block elimination of the $(2 + m) \times (2 + m)$ QRE Jacobian $J$ at a root $x \in (0, 1)$, $\det J \ne 0$ whenever $x(1 - x) \operatorname{Cov}_{y(x)}(a, b) \ne 1$, where $b_k := B_{0k} - B_{1k} = 2 K_m r_k$ and $\operatorname{Cov}_y(a, b) = \frac{1}{2} \sum_{k, l} y_k y_l (a_k - a_l)(b_k - b_l)$ satisfies $(a_k - a_l)(b_k - b_l) = 128 m^2 (k - l)^2 \ge 0$. On each plateau interval $(p_j, q_j)$, the quartic bound $(z/4)^4 \le e^z$ with $z = \pi_j(x) - \pi_k(x) \ge 8 m^2$ yields $y_k(x) \le 1/(16 m^8)$ for all $k \ne j$, whence $\operatorname{Cov}_y(a, b) \le 8/m^3 \le 1$ and $x(1 - x)\operatorname{Cov}_y(a, b) \le 1/4 < 1$. At any transition root $x \in (q_j, p_{j+1})$ with $u(x) = \ell(x)$, all $k \notin \{j, j + 1\}$ satisfy $y_k(x) \le 1/(16 m^2)$, forcing $y_j(x) > 1/16$ and $y_{j+1}(x) > 3/16$; keeping only the $(j, j + 1)$ pair in the nonnegative covariance sum gives $\operatorname{Cov}_y(a, b) \ge y_j y_{j+1} \cdot 128 m^2 > 6$, while $x(1 - x) > 3/16$, so $x(1 - x)\operatorname{Cov}_y(a, b) > 9/8 > 1$. Hence every one of the $2m - 1$ equilibria is strictly regular, and by the Implicit Function Theorem all $2m - 1$ persist under sufficiently small generic perturbations of $(A_m, B_m)$.
 \end{proof}
 
 \begin{remark}[Status of the exact $2 \times m$ upper bound]
@@ -381,7 +385,7 @@ For every integer $n \ge 2$,
 \[
   \muQREgen(n, n) \ge 3^n - 2^{n+1} + 2.
 \]
-In particular, $\muQREgen(n, n)$ strictly exceeds McMullen's universal Nash upper bound
+In particular, $\muQREgen(n, n)$ strictly exceeds McMullen's polytope upper bound~\cite{McMullen1970,Keiding1997}
 \[
   M(n, 2n) - 1 = \binom{\lfloor 3n/2 \rfloor}{n} + \binom{\lceil 3n/2 \rceil - 1}{n} - 1 \sim \sqrt{\frac{3}{2\pi n}}\left(\frac{3\sqrt{3}}{2}\right)^n
 \]
@@ -392,7 +396,7 @@ for every $n \ge 3$, exceeds the unnormalized asymptotic base $(3\sqrt{3}/2)^n$ 
 \end{corollary}
 
 \begin{proof}
-Because each of the $3^n - 2^{n+1} + 2$ Logit QREs of $(-M I_n, -M I_n)$ in Theorem~\ref{thm:anti-id} has nonsingular Jacobian, the Implicit Function Theorem supplies $\varepsilon_0 > 0$ such that every $n \times n$ bimatrix game $(A', B')$ with $\|A' + M I_n\|_\infty, \|B' + M I_n\|_\infty < \varepsilon_0$ retains at least $3^n - 2^{n+1} + 2$ distinct regular Logit QREs. Since globally non-degenerate bimatrix games form an open dense set of full Lebesgue measure, this open ball contains generic strictly non-degenerate games. For the numerical comparison: at $n = 3$, $13 > 7 = M(3, 6) - 1$; at $n = 4$, $51 > 45.5625 = (3\sqrt{3}/2)^4 > 19 = M(4, 8) - 1$; and for all $n \ge 4$, $3^n - 2^{n+1} + 2 > (3\sqrt{3}/2)^n$ by induction since $3 > 3\sqrt{3}/2 > 2$.
+Because each of the $3^n - 2^{n+1} + 2$ Logit QREs of $(-M I_n, -M I_n)$ in Theorem~\ref{thm:anti-id} has nonsingular Jacobian, the Implicit Function Theorem supplies $\varepsilon_0 > 0$ such that every $n \times n$ bimatrix game $(A', B')$ with $\|A' + M I_n\|_\infty, \|B' + M I_n\|_\infty < \varepsilon_0$ retains at least $3^n - 2^{n+1} + 2$ distinct regular Logit QREs. Since globally non-degenerate bimatrix games form an open dense set of full Lebesgue measure, this open ball contains generic strictly non-degenerate games. For the numerical comparison: at $n = 3$, $13 > 7 = \muNash(3, 3) = M(3, 6) - 1$~\cite{QuintShubik1997,Keiding1997}; at $n = 4$, $51 > 45.5625 = (3\sqrt{3}/2)^4 > 19 = M(4, 8) - 1$; and for all $n \ge 4$, $3^n - 2^{n+1} + 2 > (3\sqrt{3}/2)^n$ by induction since $3 > 3\sqrt{3}/2 > 2$.
 \end{proof}
 
 \begin{remark}
@@ -536,7 +540,7 @@ $6 \times 6$ block-prod. & $6 \times 6$ & $1$ & --- & $\le 111$ & $189$ & $0.789
     A = \begin{pmatrix} -56 & 1 & -1 \\ -1 & -56 & 1 \\ 1 & -1 & -56 \end{pmatrix}, \qquad
     B = \begin{pmatrix} -56 & -1 & 1 \\ 1 & -56 & -1 \\ -1 & 1 & -56 \end{pmatrix}.
   \]
-  This strictly globally non-degenerate game has the centroid $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})^2$ as its \emph{unique} Nash equilibrium, yet admits $13 > 7 = \muNash(3, 3)$ regular Logit QREs at $\lambda = 1/4$.
+  This strictly globally non-degenerate game has the centroid $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})^2$ as its \emph{unique} Nash equilibrium, yet admits $13 > 7 = \muNash(3, 3)$~\cite{QuintShubik1997,Keiding1997} regular Logit QREs at $\lambda = 1/4$.
   \item \textbf{$3 \times 3$ generic non-degenerate ($13$ QREs, $\#\mathrm{Nash} = 3$, $\lambda = 1/2$):}
   \[
     A = \begin{pmatrix} -32 & -1 & 1 \\ 1 & -32 & 0 \\ 0 & 0 & -33 \end{pmatrix}, \qquad
@@ -560,7 +564,7 @@ To understand \emph{how} high-multiplicity Logit QREs arise and disappear as $\l
 \[
   F(u, \lambda) = 0, \qquad D_u F(u, \lambda)\,v = 0, \qquad v_{k^*} - 1 = 0.
 \]
-All \textbf{35/35} detected Moore--Spence folds across the five games were rigorously certified, revealing two qualitatively distinct mechanisms for QRE multiplicity: \emph{pleated principal branches} and \emph{disconnected closed isolas}. Table~\ref{tab:bifurcation} summarizes the complete topological decomposition.
+All \textbf{35/35} detected Moore--Spence folds across the five games are independently certified as pairwise disjoint simple turning points at 250 decimal digits via outward-rounded interval Krawczyk arithmetic (residuals $\le 3.50 \times 10^{-246}$, contractions $q \le 9.44 \times 10^{-165}$), revealing two qualitatively distinct mechanisms for QRE multiplicity: \emph{pleated principal branches} and \emph{disconnected closed isolas}. Table~\ref{tab:bifurcation} summarizes the complete topological decomposition.
 
 \begin{table}[t]
 \centering
@@ -598,13 +602,13 @@ A striking topological phenomenon emerges when a game has a unique Nash equilibr
   \[
     \lambda \in [0.601229207689876,\; 7.98146572703051],
   \]
-  both folds certified at 250 decimal digits (residuals $\le 5.59 \times 10^{-250}$).
+  all $8$ folds (including both isola endpoints) certified at 250 decimal digits (residuals $\le 4.60 \times 10^{-248}$).
 \end{enumerate}
 \begin{remark}[Implications for Homotopy Continuation]
 Standard numerical and econometric QRE packages (such as Gambit's homotopy tracer~\cite{Turocy2005,BlandTurocy2026}) trace the principal branch starting at $\lambda = 0$. The certified isolas above prove that even in $2 \times 2$ strictly dominance-solvable games and $3 \times 3$ unique-Nash games, principal-branch continuation is guaranteed to miss pairs of regular Logit QREs over wide precision windows spanning more than two orders of magnitude in $\lambda$.
 \end{remark}
 
-Similarly, the $2 \times 3$ dominance-solvable staircase ($a = (10, 1.4, 0.05)$, $m = (200, 80)$, $c = (-154, -48)$) realizes a clean doubly-pleated principal branch with four 250-digit-certified folds at $\lambda \in \{0.298333, 0.491035, 1.180491, 6.887736\}$ (producing $\#\mathrm{QRE}(\lambda)$ profile $1 \to 3 \to 5 \to 3 \to 1$), while the $2 \times 2 \times 2$ $13$-QRE Volunteer's Dilemma ($\#\mathrm{Nash} = 5$) exhibits a doubly-pleated principal branch ($4$ folds) plus two $3$-fold Nash-to-Nash arches, including a certified high-precision fold at $\lambda = 438.769015$.
+Similarly, the $2 \times 3$ dominance-solvable staircase ($a = (10, 1.4, 0.05)$, $m = (200, 80)$, $c = (-154, -48)$) realizes a clean doubly-pleated principal branch with four 250-digit-certified folds at $\lambda \in \{0.298333, 0.491035, 1.180491, 6.887736\}$ (producing $\#\mathrm{QRE}(\lambda)$ profile $1 \to 3 \to 5 \to 3 \to 1$), the $3 \times 3$ generic $13$-QRE game exhibits $11$ 250-digit-certified folds ($4$ on the principal branch plus $7$ on a Nash-to-Nash arch), and the $2 \times 2 \times 2$ $13$-QRE Volunteer's Dilemma ($\#\mathrm{Nash} = 5$) exhibits $10$ 250-digit-certified folds across a doubly-pleated principal branch ($4$ folds) and two $3$-fold Nash-to-Nash arches, including a certified high-precision fold at $\lambda = 438.769015$.
 
 \section{Formal Verification in Lean~4 and 250-Digit Certification}
 \label{sec:formal}
@@ -616,24 +620,36 @@ A self-contained, read-only Python verifier (\texttt{verifier/verify\_qre\_250dp
 \[
   \|I - R J(B)\|_\infty \le q < \tfrac{1}{2}, \qquad \|R F(u_0)\|_\infty + q r < r, \qquad \det(R) \ne 0.
 \]
-In a single run ($7.3\,\mathrm{s}$), it independently certifies:
+In a single run (roughly $30\,\mathrm{s}$ on GitHub Actions \texttt{ubuntu-latest} CI), it independently certifies:
 \begin{itemize}
   \item All \textbf{343/343} Logit QREs across all $9$ small-integer witnesses (max point residual $7.65 \times 10^{-243}$, max contraction $q = 1.41 \times 10^{-176}$, pairwise disjoint, exact index sum $+1$ on every game), together with exact rational support enumeration and global von Stengel non-degeneracy checks for all six non-degenerate witnesses;
   \item All \textbf{189/189} Logit QREs of the $6 \times 6$ block-product game (max residual $7.96 \times 10^{-243}$, $q \le 2.40 \times 10^{-174}$, pairwise disjoint, exact index sum $+1$);
-  \item All \textbf{8/8} representative Moore--Spence folds (both $2 \times 2$ isola folds, all $4$ folds of the $2 \times 3$ staircase, and both $3 \times 3$ unique-Nash isola folds) with residuals $\le 2.77 \times 10^{-249}$ and contractions $q \le 5.73 \times 10^{-175}$.
+  \item All \textbf{35/35} Moore--Spence fold bifurcations across all five global-topology games ($2/2$ in the $2 \times 2$ isola game, $4/4$ in the $2 \times 3$ staircase, $11/11$ in the $3 \times 3$ $13$-QRE game, $8/8$ in the $3 \times 3$ unique-Nash $9$-QRE game, and $10/10$ in the $2 \times 2 \times 2$ $13$-QRE Volunteer's Dilemma), all pairwise disjoint, with residuals $\le 3.50 \times 10^{-246}$ and contractions $q \le 9.44 \times 10^{-165}$.
 \end{itemize}
 
 \subsection*{Layer 2: Pure-Kernel Lean~4.36.0 Formalization}
-A companion pure-kernel Lean~4.36.0 formalization (\texttt{lean/}, $7{,}065$ lines across $8$ library modules plus \texttt{CheckAxioms.lean}, rebuilding cleanly from scratch in $37.4\,\mathrm{s}$ with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and strictly the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) audits $25$ master theorems:
+A companion pure-kernel Lean~4.36.0 formalization (\texttt{lean/}, $8$ library modules plus \texttt{CheckAxioms.lean}, rebuilding cleanly on GitHub Actions \texttt{ubuntu-latest} CI in roughly $3$~minutes including Mathlib cache retrieval and axiom auditing, with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and strictly the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) audits the master theorems across:
 \begin{enumerate}\sloppy
-  \item \texttt{Basic.lean} ($402$ lines): First-principles definitions of probability simplices, $\softmax$, $\sigma$, heterogeneous and standard Logit QREs, Nash equilibria, strict dominance, and strict regularity ($\det J \ne 0$).
-  \item \texttt{QRE2x2.lean} ($322$ lines): Complete formal proof of Theorem~\ref{thm:2x2} (\texttt{qre\_2x2\_at\_most\_three}, \texttt{qre\_2x2\_encard\_le\_three}) for any $2 \times 2$ payoffs and heterogeneous $\lambda_1, \lambda_2 \in \R$.
-  \item \texttt{Staircase2xm.lean} ($1{,}401$ lines): Complete formal proof of Theorem~\ref{thm:staircase} for all $m \ge 2$ (unique strict Nash equilibrium and at least $2m - 1$ distinct Logit QREs), paired with the non-degenerate Nash ceiling (\texttt{nash\_2xm\_upper\_bound}) and strict separation for every $m \ge 3$ (\texttt{staircase\_beats\_nash\_ceiling}).
-  \item \texttt{AntiIdentity.lean} ($2{,}005$ lines): Complete formal proof of Theorem~\ref{thm:anti-id} for all $n \ge 2$ via a unified $6$-variable $\frac{1}{2}$-Banach contraction and exact $2 \times 2$ Schur-complement regularity (\texttt{anti\_identity\_at\_least\_3pow\_n}), together with the explicit asymptotic comparison beating the McMullen base for all $n \ge 4$ (\texttt{anti\_identity\_beats\_mcmullen\_base}).
-  \item \texttt{IntervalExp.lean} ($748$ lines) and \texttt{KrawczykQRE.lean} ($1{,}543$ lines): Fixed-point $2^{64}$-scaled dyadic rational interval arithmetic (\texttt{QIv}), proven-sound five-term Taylor bounds for $\exp(-x)$ on $x \ge 0$ (\texttt{QIv.mem\_expNeg}) and shift-invariant $\softmax$ (\texttt{mem\_softmaxQIv}), and the general $d$-dimensional $\ell_\infty$-Krawczyk existence, uniqueness, pairwise-disjointness, and regularity engine (\texttt{krawczyk\_exists\_regular\_zero}, \texttt{certify\_bimatrix\_witness}, and \texttt{certify\_sym2x2x2\_witness}).
-  \item \texttt{CertSmall.lean} ($476$ lines) and \texttt{Cert4x4.lean} ($128$ lines): Pure-kernel certification of all $98$ strictly regular Logit QRE boxes across the six flagship small-integer witnesses ($2 \times 2$ exact~$3$, $2 \times 3$ staircase~$5$, $3 \times 3$ unique-Nash~$13$, $3 \times 3$ generic~$13$, $2 \times 2 \times 2$ symmetric~$13$, and $4 \times 4$ generic~$51$), together with pure algebraic unique-Nash proofs for the $2 \times 2$, $2 \times 3$, and $3 \times 3$ RPS-perturbed witnesses.
+  \item \texttt{Basic.lean}: First-principles definitions of probability simplices, $\softmax$, $\sigma$, heterogeneous and standard Logit QREs, Nash equilibria, strict dominance, and strict regularity ($\det J \ne 0$).
+  \item \texttt{QRE2x2.lean}: Complete formal proof of Theorem~\ref{thm:2x2} (\texttt{qre\_2x2\_at\_most\_three}, \texttt{qre\_2x2\_encard\_le\_three}) for any $2 \times 2$ payoffs and heterogeneous $\lambda_1, \lambda_2 \in \R$.
+  \item \texttt{Staircase2xm.lean}: Complete formal proof of Theorem~\ref{thm:staircase} for all $m \ge 2$, proving both unique strict Nash equilibrium and at least $2m - 1$ distinct, strictly regular Logit QREs (\texttt{IsRegularLogitQRE}, $\det J \ne 0$, so persistence to generic perturbations follows directly by the Implicit Function Theorem as in \texttt{AntiIdentity.lean}), paired with the exact Nash ceiling (\texttt{nash\_2xm\_upper\_bound}) proved under standard von Stengel non-degeneracy (allowing dominated columns of equal slope) and strict separation for every $m \ge 3$ (\texttt{staircase\_beats\_nash\_ceiling}).
+  \item \texttt{AntiIdentity.lean}: Complete formal proof of Theorem~\ref{thm:anti-id} for all $n \ge 2$ via a unified $6$-variable $\frac{1}{2}$-Banach contraction and exact $2 \times 2$ Schur-complement regularity (\texttt{anti\_identity\_at\_least\_3pow\_n}), together with the explicit asymptotic comparison beating the McMullen base for all $n \ge 4$ (\texttt{anti\_identity\_beats\_mcmullen\_base}).
+  \item \texttt{IntervalExp.lean} and \texttt{KrawczykQRE.lean}: Fixed-point $2^{64}$-scaled dyadic rational interval arithmetic (\texttt{QIv}), proven-sound five-term Taylor bounds for $\exp(-x)$ on $x \ge 0$ (\texttt{QIv.mem\_expNeg}) and shift-invariant $\softmax$ (\texttt{mem\_softmaxQIv}), and the general $d$-dimensional $\ell_\infty$-Krawczyk existence, uniqueness, pairwise-disjointness, and regularity engine (\texttt{krawczyk\_exists\_regular\_zero}, \texttt{certify\_bimatrix\_witness}, and \texttt{certify\_sym2x2x2\_witness}).
+  \item \texttt{CertSmall.lean} and \texttt{Cert4x4.lean}: Pure-kernel certification of all $98$ strictly regular Logit QRE boxes across the six flagship small-integer witnesses ($2 \times 2$ exact~$3$, $2 \times 3$ staircase~$5$, $3 \times 3$ unique-Nash~$13$, $3 \times 3$ generic~$13$, $2 \times 2 \times 2$ symmetric~$13$, and $4 \times 4$ generic~$51$), together with pure algebraic unique-Nash proofs for the $2 \times 2$, $2 \times 3$, and $3 \times 3$ RPS-perturbed witnesses.
 \end{enumerate}
-The block-product and doubling composition theorems (Section~\ref{sec:block}), the generic-perturbation persistence corollary of Theorem~\ref{thm:anti-id}, the $5 \times 5$ ($181$-QRE) and $6 \times 6$ ($189$-QRE) large witnesses, and the $35$ Moore--Spence fold bifurcations (Section~\ref{sec:bifurcations}) are established analytically in this manuscript and independently certified to $250$ decimal digits in Layer~1.
+The block-product and doubling composition theorems (Section~\ref{sec:block}), the generic-perturbation persistence corollaries of Theorems~\ref{thm:staircase} and~\ref{thm:anti-id}, the $5 \times 5$ ($181$-QRE) and $6 \times 6$ ($189$-QRE) large witnesses, and all $35$ Moore--Spence fold bifurcations (Section~\ref{sec:bifurcation}) are established analytically in this manuscript and independently certified to $250$ decimal digits in Layer~1.
+
+\section{Concluding Remarks and Open Problems}
+\label{sec:conclusion}
+
+We have established an exact sharp threshold at $2 \times 2$ ($\muQRE(2, 2) = 3 = \muNash(2, 2)$) together with universal lower bounds demonstrating that Logit QRE multiplicity strictly exceeds the classical Nash ceiling $\muNash$ immediately beyond $2 \times 2$---across all $2 \times m$ games ($m \ge 3$), all square $n \times n$ games ($n \ge 3$, exponentially surpassing McMullen's universal Nash bound via $\Theta(3^n)$), explicit $2 \times 2 \times 2$ games ($13 > 9$), and general larger rectangular dimensions via block-product composition. Moreover, our 250-digit-certified global bifurcation topologies show that high multiplicity arises both through multi-fold pleats on the principal branch and through disconnected closed isolas invisible to principal-branch homotopy continuation.
+
+Several fundamental questions remain open:
+\begin{enumerate}
+  \item \textbf{Finiteness beyond $2 \times 2$:} While Theorem~\ref{thm:2x2} proves $\muQRE(2, 2) = 3 < \infty$, establishing explicit finite universal upper bounds---or even determining whether $\muQRE(m, n)$ is finite---for $(m, n) \ne (2, 2)$ remains open.
+  \item \textbf{Exact values in small dimensions:} Determining exact values of $\muQRE$ beyond $2 \times 2$ remains open; in particular, resolving Conjecture~\ref{conj:2xm} ($\muQRE(2, m) = 2m - 1$, beginning with $\muQRE(2, 3) = 5$) and determining $\muQRE(3, 3)$ (currently $\ge 13$) and $\muQRE(2, 2, 2)$ (currently $\ge 13$).
+  \item \textbf{Sharp asymptotic growth rate in $n \times n$:} Theorem~\ref{thm:anti-id} shows $\muQREgen(n, n) = \Omega(3^n)$, strictly exceeding the McMullen Nash base $3\sqrt{3}/2 \approx 2.5981$. Whether $\muQRE(n, n)$ grows strictly faster than $3^n$ (or whether $3^n$ is asymptotically sharp) is an open question.
+\end{enumerate}
 
 \section*{Acknowledgments}
 The author thanks the Lean~4 and Mathlib communities for the formalization ecosystem used to machine-check the theorems and certificates in this work.

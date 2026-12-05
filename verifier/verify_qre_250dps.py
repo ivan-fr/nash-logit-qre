@@ -19,8 +19,12 @@ arithmetic and the Krawczyk operator):
        - 5x5 anti-identity -20*I_5 (181 QREs)
   2. The 6x6 block-product instantiation (189 QREs: 169 + 13 + 7 > mu_Nash(6,6) <= 111).
   3. Exact rational Nash equilibrium enumeration for every non-degenerate witness.
-  4. Eight representative Moore-Spence fold bifurcations (including both disconnected isolas
-     in 2x2 and 3x3 unique-Nash, and all 4 pleats of the 2x3 staircase).
+  4. ALL 35/35 Moore-Spence fold bifurcations across all five global-topology games:
+       - 2x2 dominance-solvable isola (2/2 folds)
+       - 2x3 dominance-solvable staircase (4/4 folds)
+       - 3x3 generic 13-QRE (11/11 folds)
+       - 3x3 unique-Nash 9-QRE triple pleat + isola (8/8 folds)
+       - 2x2x2 13-QRE Volunteer's Dilemma (10/10 folds)
 """
 
 import itertools
@@ -738,13 +742,87 @@ def verify_6x6_block_product_250dps():
 
 
 # ============================================================================
-# 7. Selected 250-Digit Moore-Spence Fold Bifurcation Certification
+# 7. Complete 250-Digit Moore-Spence Fold Bifurcation Certification (35/35)
 # ============================================================================
 
 def verify_moore_spence_folds_250dps():
-    print("\n=== PART 3: 250-DIGIT MOORE-SPENCE FOLD BIFURCATION CERTIFICATION ===")
+    print("\n=== PART 3: 250-DIGIT MOORE-SPENCE FOLD BIFURCATION CERTIFICATION (ALL 35/35) ===")
+    total_folds = 0
+    max_fold_res = mp.mpf(0)
+    max_fold_q = mp.mpf(0)
 
-    # (A) 2x2 Disconnected Isola Game: a=20, b=1/100, c=40, d=-30
+    def make_hdual_class(is_iv):
+        zero = mp.iv.mpf(0) if is_iv else mp.mpf(0)
+        one = mp.iv.mpf(1) if is_iv else mp.mpf(1)
+        exp_fn = mp.iv.exp if is_iv else mp.exp
+
+        class HDual:
+            """Hyper-dual number v + d1*e1 + d2*e2 + d12*e1*e2 (e1^2 = e2^2 = 0)."""
+            __slots__ = ("v", "d1", "d2", "d12")
+
+            def __init__(self, v, d1=zero, d2=zero, d12=zero):
+                self.v, self.d1, self.d2, self.d12 = v, d1, d2, d12
+
+            def add(self, o):
+                return HDual(self.v + o.v, self.d1 + o.d1, self.d2 + o.d2, self.d12 + o.d12)
+
+            def add_s(self, s):
+                return HDual(self.v + s, self.d1, self.d2, self.d12)
+
+            def sub(self, o):
+                return HDual(self.v - o.v, self.d1 - o.d1, self.d2 - o.d2, self.d12 - o.d12)
+
+            def mul_s(self, s):
+                return HDual(self.v * s, self.d1 * s, self.d2 * s, self.d12 * s)
+
+            def mul(self, o):
+                return HDual(
+                    self.v * o.v,
+                    self.v * o.d1 + self.d1 * o.v,
+                    self.v * o.d2 + self.d2 * o.v,
+                    self.v * o.d12 + self.d1 * o.d2 + self.d2 * o.d1 + self.d12 * o.v,
+                )
+
+            def inv(self):
+                iv1 = one / self.v
+                iv2 = iv1 * iv1
+                iv3 = iv2 * iv1
+                return HDual(
+                    iv1,
+                    -self.d1 * iv2,
+                    -self.d2 * iv2,
+                    (self.d1 * self.d2 * (one + one)) * iv3 - self.d12 * iv2,
+                )
+
+            def exp_shifted(self, c):
+                ev = exp_fn(self.v - c)
+                return HDual(
+                    ev,
+                    ev * self.d1,
+                    ev * self.d2,
+                    ev * (self.d1 * self.d2 + self.d12),
+                )
+
+        def sm3_hd(w0, w1, w2):
+            c = max(
+                w0.v.b if is_iv else w0.v,
+                w1.v.b if is_iv else w1.v,
+                w2.v.b if is_iv else w2.v,
+            )
+            e0, e1, e2 = w0.exp_shifted(c), w1.exp_shifted(c), w2.exp_shifted(c)
+            inv_s = e0.add(e1).add(e2).inv()
+            return [e0.mul(inv_s), e1.mul(inv_s), e2.mul(inv_s)]
+
+        def sig_hd(w):
+            # Shift-invariant sigmoid = softmax([w, 0])[0] (never overflows even for |w| > 20000)
+            z0 = HDual(zero)
+            c = max(w.v.b if is_iv else w.v, mp.mpf(0))
+            ew, e0 = w.exp_shifted(c), z0.exp_shifted(c)
+            return ew.mul(ew.add(e0).inv())
+
+        return HDual, zero, one, sm3_hd, sig_hd
+
+    # (A) 2x2 Disconnected Isola Game (2/2 folds): a=20, b=1/100, c=40, d=-30
     def eval_2x2_ms_mp(z):
         u, lam = z
         a, b, c, d = mp.mpf(20), mp.mpf(1) / 100, mp.mpf(40), mp.mpf(-30)
@@ -785,16 +863,24 @@ def verify_moore_spence_folds_250dps():
         ]
         return [g0, g1], J
 
-    for label, g in [
-        ("2x2_isola_lower_fold", ["0.2182893463459758", "0.484787976923211"]),
-        ("2x2_isola_upper_fold", ["1.0809285352699547", "107.97044274799897"]),
+    boxes_2x2 = []
+    res_2x2, q_2x2 = mp.mpf(0), mp.mpf(0)
+    for g in [
+        ["0.2182893463459758", "0.484787976923211"],
+        ["1.0809285352699547", "107.97044274799897"],
     ]:
         u0, r, res, q, _ = krawczyk_certify_250dps(eval_2x2_ms_mp, eval_2x2_ms_iv, g)
-        print(
-            f"  [PASS] {label:28s} | lam={mp.nstr(u0[1], 15)} | res={float(res):.2e} | q={float(q):.2e}"
-        )
+        boxes_2x2.append((u0, r))
+        res_2x2, q_2x2 = max(res_2x2, res), max(q_2x2, q)
+    sep_2x2 = verify_disjoint(boxes_2x2)
+    total_folds += len(boxes_2x2)
+    max_fold_res, max_fold_q = max(max_fold_res, res_2x2), max(max_fold_q, q_2x2)
+    print(
+        f"  [PASS] 2x2_dom_isola_folds         | {len(boxes_2x2):2d}/ 2 certified | disj=True (sep={float(sep_2x2):.2e}) | "
+        f"max_res={float(res_2x2):.2e} | max_q={float(q_2x2):.2e}"
+    )
 
-    # (B) 2x3 Staircase All 4 Folds: a=[10, 7/5, 1/20], m=[200, 80], c=[-154, -48]
+    # (B) 2x3 Staircase All 4 Folds (4/4 folds): a=[10, 7/5, 1/20], m=[200, 80], c=[-154, -48]
     def eval_2x3_ms_mp(z):
         u, lam = z
         a0, a1, a2 = mp.mpf(10), mp.mpf(7) / 5, mp.mpf(1) / 20
@@ -804,21 +890,11 @@ def verify_moore_spence_folds_250dps():
         q0, q1 = lam * (m0 * x + c0), lam * (m1 * x + c1)
         y = mp_softmax([q0, q1, mp.mpf(0)])
         pay = a0 * y[0] + a1 * y[1] + a2 * y[2]
-        # Derivative of pay wrt q = (q0, q1): dpay/dq0 = y0*(a0 - pay), dpay/dq1 = y1*(a1 - pay)
-        # Wait: let's compute exact 1st & 2nd derivatives via exact formula for d/du and d/dlam!
-        # Let M_q = m0*y0 + m1*y1 (mean m), A_bar = pay, Cov(a, m) = a0*m0*y0 + a1*m1*y1 - pay*M_q
         M_q = m0 * y[0] + m1 * y[1]
         cov_am = a0 * m0 * y[0] + a1 * m1 * y[1] - pay * M_q
         g0 = u - lam * pay
         g1 = 1 - lam * lam * dx * cov_am
 
-        # Exact derivatives of cov_am wrt q0, q1:
-        # Let w_k = (m0*x+c0, m1*x+c1, 0) for d/dlam, and d_k = (m0, m1, 0) for d/du * (lam*dx)
-        # In general for any directional derivative dq = (dq0, dq1, 0):
-        # dy_j = y_j * (dq_j - sum_k y_k dq_k)
-        # d(pay) = sum_j a_j dy_j
-        # d(M_q) = sum_j m_j dy_j
-        # d(cov_am) = sum_j a_j m_j dy_j - d(pay)*M_q - pay*d(M_q)
         def d_cov(dq0, dq1):
             mdq = y[0] * dq0 + y[1] * dq1
             dy0, dy1, dy2 = y[0] * (dq0 - mdq), y[1] * (dq1 - mdq), -y[2] * mdq
@@ -865,124 +941,234 @@ def verify_moore_spence_folds_250dps():
         dg1_dl = -dx * (two * lam * cov_am + lam2 * dcov_dl)
         return [g0, g1], [[g1, dg0_dl], [dg1_du, dg1_dl]]
 
-    for label, g in [
-        ("2x3_staircase_fold_1_min", ["2.4937061881827445", "0.298333103382407"]),
-        ("2x3_staircase_fold_2_min", ["0.5487445632485645", "0.491035276224452"]),
-        ("2x3_staircase_fold_3_max", ["1.7073048496215824", "1.180490951030114"]),
-        ("2x3_staircase_fold_4_max", ["0.3518791593131574", "6.88773611411688"]),
+    boxes_2x3 = []
+    res_2x3, q_2x3 = mp.mpf(0), mp.mpf(0)
+    for g in [
+        ["2.4937061881827445", "0.298333103382407"],
+        ["0.5487445632485645", "0.491035276224452"],
+        ["1.7073048496215824", "1.180490951030114"],
+        ["0.3518791593131574", "6.88773611411688"],
     ]:
         u0, r, res, q, _ = krawczyk_certify_250dps(eval_2x3_ms_mp, eval_2x3_ms_iv, g)
-        print(
-            f"  [PASS] {label:28s} | lam={mp.nstr(u0[1], 15)} | res={float(res):.2e} | q={float(q):.2e}"
-        )
+        boxes_2x3.append((u0, r))
+        res_2x3, q_2x3 = max(res_2x3, res), max(q_2x3, q)
+    sep_2x3 = verify_disjoint(boxes_2x3)
+    total_folds += len(boxes_2x3)
+    max_fold_res, max_fold_q = max(max_fold_res, res_2x3), max(max_fold_q, q_2x3)
+    print(
+        f"  [PASS] 2x3_staircase_folds         | {len(boxes_2x3):2d}/ 4 certified | disj=True (sep={float(sep_2x3):.2e}) | "
+        f"max_res={float(res_2x3):.2e} | max_q={float(q_2x3):.2e}"
+    )
 
-    # (C) 3x3 Unique-Nash 9-QRE Disconnected Isola Lower & Upper Folds (5D Moore-Spence: u0, u1, lam, v0, v1)
-    a3 = [Fraction(s) for s in ["64.171581", "-31.385922", "-0.248307", "64.561250", "0.792753", "-60.843513"]]
-    bt3 = [Fraction(s) for s in ["-52.354314", "18.419408", "-68.586801", "-19.712111", "7.318979", "1.379505"]]
-    A3_mp = [[mp.mpf(q.numerator) / q.denominator for q in a3[:3]], [mp.mpf(q.numerator) / q.denominator for q in a3[3:]], [mp.mpf(0)] * 3]
-    B3_mp = [[mp.mpf(bt3[j * 3 + i].numerator) / bt3[j * 3 + i].denominator if j < 2 else mp.mpf(0) for j in range(3)] for i in range(3)]
+    # (C) Generic 3x3 5D Moore-Spence Certifier (used for both 3x3 13-QRE [11 folds] and 3x3 unique-Nash 9-QRE [8 folds])
+    def certify_3x3_game_folds(game_label, a_strs, bt_strs, fold_guesses):
+        a_q = [Fraction(s) for s in a_strs]
+        bt_q = [Fraction(s) for s in bt_strs]
+        A_mp = [
+            [mp.mpf(q.numerator) / q.denominator for q in a_q[:3]],
+            [mp.mpf(q.numerator) / q.denominator for q in a_q[3:]],
+            [mp.mpf(0)] * 3,
+        ]
+        B_mp = [
+            [mp.mpf(bt_q[j * 3 + i].numerator) / bt_q[j * 3 + i].denominator if j < 2 else mp.mpf(0) for j in range(3)]
+            for i in range(3)
+        ]
+        A_iv_rows = [[mp.iv.mpf(q.numerator) / q.denominator for q in row] for row in [a_q[:3], a_q[3:], [Fraction(0)] * 3]]
+        Bt_iv_rows = [[mp.iv.mpf(q.numerator) / q.denominator for q in row] for row in [bt_q[:3], bt_q[3:], [Fraction(0)] * 3]]
+        Bt_mp_rows = [
+            [mp.mpf(q.numerator) / q.denominator for q in bt_q[:3]],
+            [mp.mpf(q.numerator) / q.denominator for q in bt_q[3:]],
+            [mp.mpf(0)] * 3,
+        ]
 
-    # Use exact forward-mode dual numbers (val, d) for clean 2nd-order derivatives in 2D -> 5D Moore-Spence!
-    def eval_3x3_ms_generic(z, is_iv=False, norm_idx=0):
-        """
-        5D Moore-Spence system in z = (u0, u1, lam, v0, v1):
-          F(u, lam) = 0 (2 eqs)
-          J_u(u, lam) * v = 0 (2 eqs)
-          v[norm_idx] - 1 = 0 (1 eq)
-        Exact Jacobian computed via forward-mode first-order dual arithmetic over mp or iv!
-        """
-        zero = mp.iv.mpf(0) if is_iv else mp.mpf(0)
-        one = mp.iv.mpf(1) if is_iv else mp.mpf(1)
-        exp_fn = mp.iv.exp if is_iv else mp.exp
-        A_m = [[(mp.iv.mpf(q.numerator) / q.denominator if is_iv else mp.mpf(q.numerator) / q.denominator) for q in row] for row in [a3[:3], a3[3:], [Fraction(0)] * 3]]
-        Bt_m = [[(mp.iv.mpf(q.numerator) / q.denominator if is_iv else mp.mpf(q.numerator) / q.denominator) for q in row] for row in [bt3[:3], bt3[3:], [Fraction(0)] * 3]]
+        def eval_3x3_ms(z, is_iv=False, norm_idx=0):
+            HDual, zero, one, sm3_hd, _ = make_hdual_class(is_iv)
+            A_m = A_iv_rows if is_iv else A_mp
+            Bt_m = Bt_iv_rows if is_iv else Bt_mp_rows
 
-        class HDual:
-            """Hyper-dual number v + d1*e1 + d2*e2 + d12*e1*e2 (e1^2 = e2^2 = 0)."""
-            __slots__ = ("v", "d1", "d2", "d12")
-            def __init__(self, v, d1=zero, d2=zero, d12=zero):
-                self.v, self.d1, self.d2, self.d12 = v, d1, d2, d12
-            def add(self, o):
-                return HDual(self.v + o.v, self.d1 + o.d1, self.d2 + o.d2, self.d12 + o.d12)
-            def sub(self, o):
-                return HDual(self.v - o.v, self.d1 - o.d1, self.d2 - o.d2, self.d12 - o.d12)
-            def mul_s(self, s):
-                return HDual(self.v * s, self.d1 * s, self.d2 * s, self.d12 * s)
-            def mul(self, o):
-                return HDual(
-                    self.v * o.v,
-                    self.v * o.d1 + self.d1 * o.v,
-                    self.v * o.d2 + self.d2 * o.v,
-                    self.v * o.d12 + self.d1 * o.d2 + self.d2 * o.d1 + self.d12 * o.v,
-                )
-            def inv(self):
-                iv1 = one / self.v
-                iv2 = iv1 * iv1
-                iv3 = iv2 * iv1
-                return HDual(
-                    iv1,
-                    -self.d1 * iv2,
-                    -self.d2 * iv2,
-                    (self.d1 * self.d2 * (one + one)) * iv3 - self.d12 * iv2,
-                )
-            def exp_shifted(self, c):
-                ev = exp_fn(self.v - c)
-                return HDual(
-                    ev,
-                    ev * self.d1,
-                    ev * self.d2,
-                    ev * (self.d1 * self.d2 + self.d12),
-                )
+            def eval_dir(k):
+                u0_h = HDual(z[0], z[3], one if k == 0 else zero, one if k == 3 else zero)
+                u1_h = HDual(z[1], z[4], one if k == 1 else zero, one if k == 4 else zero)
+                lam_h = HDual(z[2], zero, one if k == 2 else zero, zero)
+                z0_h = HDual(zero)
+                x = sm3_hd(u0_h, u1_h, z0_h)
+                b0 = x[0].mul_s(Bt_m[0][0]).add(x[1].mul_s(Bt_m[0][1])).add(x[2].mul_s(Bt_m[0][2]))
+                b1 = x[0].mul_s(Bt_m[1][0]).add(x[1].mul_s(Bt_m[1][1])).add(x[2].mul_s(Bt_m[1][2]))
+                y = sm3_hd(b0.mul(lam_h), b1.mul(lam_h), z0_h)
+                a0 = y[0].mul_s(A_m[0][0]).add(y[1].mul_s(A_m[0][1])).add(y[2].mul_s(A_m[0][2]))
+                a1 = y[0].mul_s(A_m[1][0]).add(y[1].mul_s(A_m[1][1])).add(y[2].mul_s(A_m[1][2]))
+                f0 = u0_h.sub(a0.mul(lam_h))
+                f1 = u1_h.sub(a1.mul(lam_h))
+                vn_val = (z[3] if norm_idx == 0 else z[4]) - one
+                vn_d2 = one if k == (3 + norm_idx) else zero
+                return [f0.v, f1.v, f0.d1, f1.d1, vn_val], [f0.d2, f1.d2, f0.d12, f1.d12, vn_d2]
 
-        def sm3_hd(w0, w1, w2):
-            c = max(
-                w0.v.b if is_iv else w0.v,
-                w1.v.b if is_iv else w1.v,
-                w2.v.b if is_iv else w2.v,
+            cols = []
+            res_v = None
+            for k in range(5):
+                r_k, c_k = eval_dir(k)
+                if res_v is None:
+                    res_v = r_k
+                cols.append(c_k)
+            if is_iv:
+                J = [[cols[c][r] for c in range(5)] for r in range(5)]
+            else:
+                J = mp.matrix([[cols[c][r] for c in range(5)] for r in range(5)])
+            return res_v, J
+
+        boxes = []
+        max_r, max_q = mp.mpf(0), mp.mpf(0)
+        for u_g, lam_g in fold_guesses:
+            _, Ju = bimatrix_fj_mp(A_mp, B_mp, mp.mpf(lam_g), [mp.mpf(u_g[0]), mp.mpf(u_g[1])])
+            r0 = abs(Ju[0, 0]) + abs(Ju[0, 1])
+            r1 = abs(Ju[1, 0]) + abs(Ju[1, 1])
+            v = [-Ju[0, 1], Ju[0, 0]] if r0 >= r1 else [-Ju[1, 1], Ju[1, 0]]
+            nidx = 0 if abs(v[0]) >= abs(v[1]) else 1
+            sc_v = v[nidx]
+            v = [v[0] / sc_v, v[1] / sc_v]
+            z_guess = [mp.mpf(u_g[0]), mp.mpf(u_g[1]), mp.mpf(lam_g), v[0], v[1]]
+            u0, rad, res, q, _ = krawczyk_certify_250dps(
+                lambda z, nidx=nidx: eval_3x3_ms(z, is_iv=False, norm_idx=nidx),
+                lambda z, nidx=nidx: eval_3x3_ms(z, is_iv=True, norm_idx=nidx),
+                z_guess,
+                box_radius=mp.mpf("1e-180"),
             )
-            e0, e1, e2 = w0.exp_shifted(c), w1.exp_shifted(c), w2.exp_shifted(c)
-            inv_s = e0.add(e1).add(e2).inv()
-            return [e0.mul(inv_s), e1.mul(inv_s), e2.mul(inv_s)]
+            boxes.append((u0[:3], rad))
+            max_r, max_q = max(max_r, res), max(max_q, q)
+        sep = verify_disjoint(boxes)
+        print(
+            f"  [PASS] {game_label:27s} | {len(boxes):2d}/{len(fold_guesses):2d} certified | disj=True (sep={float(sep):.2e}) | "
+            f"max_res={float(max_r):.2e} | max_q={float(max_q):.2e}"
+        )
+        return len(boxes), max_r, max_q
+
+    # (C-1) 3x3 13-QRE Record Game (11/11 folds: 4 principal + 7 arch)
+    n_c1, r_c1, q_c1 = certify_3x3_game_folds(
+        "3x3_13qre_all_folds",
+        ["1.383960", "52.802342", "-76.866192", "-40.042885", "53.899180", "0.170559"],
+        ["42.275384", "-16.483856", "-0.183672", "43.831298", "0.412640", "-53.364546"],
+        [
+            # Principal branch (4 folds)
+            (["-1742.0022753912863", "-8.424833170998323"], "22.975264226129845"),
+            (["-42.52228548894939", "-0.3617635956190072"], "0.564795520056992"),
+            (["-1847.2302996481878", "4.149734180401963"], "24.03335510580008"),
+            (["-3.5609659409239405", "2.7772885297533954"], "0.151595280109891"),
+            # 7-fold Nash-to-Nash arch (7 folds)
+            (["1.5838609713794947", "-0.33293669283729066"], "0.091493458627339"),
+            (["1.2382055013703093", "2.13849647932365"], "0.110121966720305"),
+            (["-0.17018792695312693", "-6.499565664878103"], "0.17152666890897"),
+            (["19.138746990148555", "18.823627329228444"], "0.379298633627536"),
+            (["55.347131525796364", "50.83578056745191"], "1.181172428463175"),
+            (["2.092782775205272", "-56.485849967804114"], "1.416664575173071"),
+            (["126.06034513936264", "128.86415186567538"], "2.393184932468316"),
+        ],
+    )
+    total_folds += n_c1
+    max_fold_res, max_fold_q = max(max_fold_res, r_c1), max(max_fold_q, q_c1)
+
+    # (C-2) 3x3 Unique-Nash 9-QRE Game (8/8 folds: 6 principal + 2 disconnected isola)
+    n_c2, r_c2, q_c2 = certify_3x3_game_folds(
+        "3x3_uniq9_all_folds",
+        ["64.171581", "-31.385922", "-0.248307", "64.561250", "0.792753", "-60.843513"],
+        ["-52.354314", "18.419408", "-68.586801", "-19.712111", "7.318979", "1.379505"],
+        [
+            # Triply-pleated principal branch (6 folds)
+            (["-62.014657430061234", "-4.196700966352661"], "2.069835649779987"),
+            (["-30.90026709377907", "0.10330575193753924"], "0.99556702582199"),
+            (["-55.195569168954414", "1.438914023090564"], "1.760794147207295"),
+            (["-1.1981656830854073", "1.6300620770446752"], "0.269645953269231"),
+            (["7.22973304216674", "8.280977866517754"], "2.07040518787389"),
+            (["23.788356632020044", "25.220354582418278"], "0.546589011009364"),
+            # Disconnected isola (2 folds)
+            (["-0.49027311838524734", "-35.90592692506135"], "0.601229207689876"),
+            (["-2.040214569089976", "-485.5048898045381"], "7.98146572703051"),
+        ],
+    )
+    total_folds += n_c2
+    max_fold_res, max_fold_q = max(max_fold_res, r_c2), max(max_fold_q, q_c2)
+
+    # (D) 2x2x2 13-QRE Volunteer's Dilemma (10/10 folds: 4 principal + 3 arch1 + 3 arch2)
+    p222_q = [
+        Fraction(s)
+        for s in [
+            "10.545973", "-11.437026", "-10.539811", "-40.079406",
+            "21.895855", "-24.399136", "-21.257017", "-29.086200",
+            "28.056708", "-29.896201", "-28.627637", "-50.802241",
+        ]
+    ]
+    p222_mp = [mp.mpf(q.numerator) / q.denominator for q in p222_q]
+    p222_iv = [mp.iv.mpf(q.numerator) / q.denominator for q in p222_q]
+
+    def eval_222_red_ju_mp(u, v, lam):
+        p = p222_mp
+        x = mp_softmax([u, mp.mpf(0)])[0]
+        y = mp_softmax([v, mp.mpf(0)])[0]
+        q2 = p[8] + p[9] * x + p[10] * y + p[11] * x * y
+        z = mp_softmax([lam * q2, mp.mpf(0)])[0]
+        dx, dy, dz = x * (1 - x), y * (1 - y), z * (1 - z)
+        dz_du = dz * lam * (p[9] + p[11] * y) * dx
+        dz_dv = dz * lam * (p[10] + p[11] * x) * dy
+        dq0_dy = p[1] + p[3] * z
+        dq0_dz = p[2] + p[3] * y
+        dq1_dx = p[5] + p[7] * z
+        dq1_dz = p[6] + p[7] * x
+        return mp.matrix([
+            [1 - lam * dq0_dz * dz_du, -lam * (dq0_dy * dy + dq0_dz * dz_dv)],
+            [-lam * (dq1_dx * dx + dq1_dz * dz_du), 1 - lam * dq1_dz * dz_dv],
+        ])
+
+    def eval_222_ms(z_vec, is_iv=False, norm_idx=0):
+        HDual, zero, one, _, sig_hd = make_hdual_class(is_iv)
+        p = p222_iv if is_iv else p222_mp
 
         def eval_dir(k):
-            # e1 = directional derivative along (v0, v1, 0); e2 = derivative wrt z[k]
-            # Wait: for k in {3, 4} (v0, v1), du0 = u0 + v0*e1 + (delta_{k,3})*e1*e2!
-            u0_h = HDual(z[0], z[3], one if k == 0 else zero, one if k == 3 else zero)
-            u1_h = HDual(z[1], z[4], one if k == 1 else zero, one if k == 4 else zero)
-            lam_h = HDual(z[2], zero, one if k == 2 else zero, zero)
-            z0_h = HDual(zero)
-            x = sm3_hd(u0_h, u1_h, z0_h)
-            b0 = x[0].mul_s(Bt_m[0][0]).add(x[1].mul_s(Bt_m[0][1])).add(x[2].mul_s(Bt_m[0][2]))
-            b1 = x[0].mul_s(Bt_m[1][0]).add(x[1].mul_s(Bt_m[1][1])).add(x[2].mul_s(Bt_m[1][2]))
-            y = sm3_hd(b0.mul(lam_h), b1.mul(lam_h), z0_h)
-            a0 = y[0].mul_s(A_m[0][0]).add(y[1].mul_s(A_m[0][1])).add(y[2].mul_s(A_m[0][2]))
-            a1 = y[0].mul_s(A_m[1][0]).add(y[1].mul_s(A_m[1][1])).add(y[2].mul_s(A_m[1][2]))
-            f0 = u0_h.sub(a0.mul(lam_h))
-            f1 = u1_h.sub(a1.mul(lam_h))
-            vn_val = (z[3] if norm_idx == 0 else z[4]) - one
+            u_h = HDual(z_vec[0], z_vec[3], one if k == 0 else zero, one if k == 3 else zero)
+            v_h = HDual(z_vec[1], z_vec[4], one if k == 1 else zero, one if k == 4 else zero)
+            lam_h = HDual(z_vec[2], zero, one if k == 2 else zero, zero)
+            x = sig_hd(u_h)
+            y = sig_hd(v_h)
+            q2 = x.mul_s(p[9]).add(y.mul_s(p[10])).add(x.mul(y).mul_s(p[11])).add_s(p[8])
+            z = sig_hd(lam_h.mul(q2))
+            q0 = y.mul_s(p[1]).add(z.mul_s(p[2])).add(y.mul(z).mul_s(p[3])).add_s(p[0])
+            q1 = x.mul_s(p[5]).add(z.mul_s(p[6])).add(x.mul(z).mul_s(p[7])).add_s(p[4])
+            g0 = u_h.sub(lam_h.mul(q0))
+            g1 = v_h.sub(lam_h.mul(q1))
+            vn_val = (z_vec[3] if norm_idx == 0 else z_vec[4]) - one
             vn_d2 = one if k == (3 + norm_idx) else zero
-            return [f0.v, f1.v, f0.d1, f1.d1, vn_val], [f0.d2, f1.d2, f0.d12, f1.d12, vn_d2]
+            return [g0.v, g1.v, g0.d1, g1.d1, vn_val], [g0.d2, g1.d2, g0.d12, g1.d12, vn_d2]
 
         cols = []
-        res = None
+        res_v = None
         for k in range(5):
             r_k, c_k = eval_dir(k)
-            if res is None:
-                res = r_k
+            if res_v is None:
+                res_v = r_k
             cols.append(c_k)
         if is_iv:
             J = [[cols[c][r] for c in range(5)] for r in range(5)]
         else:
             J = mp.matrix([[cols[c][r] for c in range(5)] for r in range(5)])
-        return res, J
+        return res_v, J
 
-    for label, u_g, lam_g in [
-        ("3x3_uniq9_isola_lower_fold", ["-0.49027311838524734", "-35.90592692506135"], "0.601229207689876"),
-        ("3x3_uniq9_isola_upper_fold", ["-2.040214569089976", "-485.5048898045381"], "7.98146572703051"),
-    ]:
-        # Compute approximate nullvector of 2x2 J_u at guess
-        _, Ju = bimatrix_fj_mp(A3_mp, B3_mp, mp.mpf(lam_g), [mp.mpf(u_g[0]), mp.mpf(u_g[1])])
-        # 2x2 right nullvector from larger row
+    folds_222 = [
+        # Principal branch (4 folds)
+        (["-4.522169799416932", "103.79132567875523"], "4.802475989326615"),
+        (["-1.7417574231374946", "0.6144400404343431"], "0.114126327931791"),
+        (["-168.64308558176077", "2.4125989132445325"], "3.573408877298196"),
+        (["-8.30291440766058", "2.045178607819146"], "0.271058384545737"),
+        # First 3-fold arch (3 folds)
+        (["0.699946718553079", "-1.4451022494465784"], "0.229465367465728"),
+        (["2.4314601294682348", "-0.23520521985619172"], "0.442335079944252"),
+        (["12.929395755370372", "-3.552980286871341"], "1.272496253441316"),
+        # Second 3-fold arch (3 folds, including giant fold at lam=438.769)
+        (["-0.4347017441993677", "-2.0943010600059138"], "0.142310873854002"),
+        (["2.9203572862529485", "-12.175539134773746"], "0.512828124672595"),
+        (["2.7049922549499112", "-21716.457659936386"], "438.7690152853502"),
+    ]
+    boxes_222 = []
+    res_222, q_222 = mp.mpf(0), mp.mpf(0)
+    for u_g, lam_g in folds_222:
+        Ju = eval_222_red_ju_mp(mp.mpf(u_g[0]), mp.mpf(u_g[1]), mp.mpf(lam_g))
         r0 = abs(Ju[0, 0]) + abs(Ju[0, 1])
         r1 = abs(Ju[1, 0]) + abs(Ju[1, 1])
         v = [-Ju[0, 1], Ju[0, 0]] if r0 >= r1 else [-Ju[1, 1], Ju[1, 0]]
@@ -990,15 +1176,27 @@ def verify_moore_spence_folds_250dps():
         sc_v = v[nidx]
         v = [v[0] / sc_v, v[1] / sc_v]
         z_guess = [mp.mpf(u_g[0]), mp.mpf(u_g[1]), mp.mpf(lam_g), v[0], v[1]]
-        u0, r, res, q, _ = krawczyk_certify_250dps(
-            lambda z: eval_3x3_ms_generic(z, is_iv=False, norm_idx=nidx),
-            lambda z: eval_3x3_ms_generic(z, is_iv=True, norm_idx=nidx),
+        u0, rad, res, q, _ = krawczyk_certify_250dps(
+            lambda z, nidx=nidx: eval_222_ms(z, is_iv=False, norm_idx=nidx),
+            lambda z, nidx=nidx: eval_222_ms(z, is_iv=True, norm_idx=nidx),
             z_guess,
             box_radius=mp.mpf("1e-180"),
         )
-        print(
-            f"  [PASS] {label:28s} | lam={mp.nstr(u0[2], 15)} | res={float(res):.2e} | q={float(q):.2e}"
-        )
+        boxes_222.append((u0[:3], rad))
+        res_222, q_222 = max(res_222, res), max(q_222, q)
+    sep_222 = verify_disjoint(boxes_222)
+    total_folds += len(boxes_222)
+    max_fold_res, max_fold_q = max(max_fold_res, res_222), max(max_fold_q, q_222)
+    print(
+        f"  [PASS] 2x2x2_13qre_all_folds       | {len(boxes_222):2d}/10 certified | disj=True (sep={float(sep_222):.2e}) | "
+        f"max_res={float(res_222):.2e} | max_q={float(q_222):.2e}"
+    )
+
+    assert total_folds == 35, f"Expected 35 certified folds, got {total_folds}"
+    print(
+        f"  --> ALL 35/35 MOORE-SPENCE FOLDS CERTIFIED AT {DPS} DPS! "
+        f"(overall max_res={float(max_fold_res):.2e}, max_q={float(max_fold_q):.2e})"
+    )
 
 
 def main():
@@ -1085,7 +1283,7 @@ def main():
 
     verify_moore_spence_folds_250dps()
 
-    print(f"\n100% PASS! All 532 Logit QREs (343 small-integer + 189 block-product) and 8 Moore-Spence folds certified at {DPS} dps in {time.time() - t0:.2f}s.")
+    print(f"\n100% PASS! All 532 Logit QREs (343 small-integer + 189 block-product) and 35/35 Moore-Spence folds certified at {DPS} dps in {time.time() - t0:.2f}s.")
 
 
 if __name__ == "__main__":
